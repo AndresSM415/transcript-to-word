@@ -1,7 +1,7 @@
 [project]
-name = "transcript-formatter"
+name = "transcript-to-word"
 version = "0.1.0"
-description = "Add your description here"
+description = "Paste a YouTube link, get a punctuated, paragraphed Word document using small local AI models."
 authors = [
     { name = "AndresSM415", email = "78566932+AndresSM415@users.noreply.github.com" }
 ]
@@ -13,8 +13,11 @@ dependencies = [
 ]
 
 [project.scripts]
-transcript-formatter = "transcript_formatter.app:main"
+transcript-to-word = "transcript_formatter.app:main"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "transcript_formatter"

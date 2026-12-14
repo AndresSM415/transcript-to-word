@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LLAMA_SERVER = next((ROOT / "vendor" / "llama").rglob("llama-server*"), None)
 import os
-MODEL = ROOT / "vendor" / "models" / os.environ.get("TF_MODEL", "qwen2.5-3b-instruct-q4_k_m.gguf")
+MODEL = ROOT / "vendor" / "models" / os.environ.get("TF_MODEL", "Qwen3.5-4B-Q4_K_M.gguf")
 PORT = 8765
 
 
