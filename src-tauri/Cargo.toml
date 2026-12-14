@@ -1,6 +1,6 @@
 [package]
 name = "transcript-to-word"
-version = "0.1.0"
+version = "0.1.1"
 description = "YouTube link -> punctuated, paragraphed Word document, with local AI models"
 authors = ["AndresSM415"]
 license = "MIT"
