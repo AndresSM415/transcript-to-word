@@ -1,0 +1,20 @@
+[project]
+name = "transcript-formatter"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "AndresSM415", email = "78566932+AndresSM415@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "punctuators>=0.0.7",
+    "python-docx>=1.2.0",
+    "youtube-transcript-api>=1.2.6",
+]
+
+[project.scripts]
+transcript-formatter = "transcript_formatter:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
