@@ -54,7 +54,8 @@ bump('package.json', /"version": "[^"]+"/, `"version": "${version}"`);
 bump('src-tauri/tauri.conf.json', /"version": "[^"]+"/, `"version": "${version}"`);
 bump('src-tauri/Cargo.toml', /^version = "[^"]+"/m, `version = "${version}"`);
 run(['cargo', 'update', '-q', '--workspace', '--manifest-path', 'src-tauri/Cargo.toml']);
-run(['git', 'commit', '-qam', `Release ${tag}`]);
+// the first release ships the version already in the files: nothing to commit then
+if (run(['git', 'status', '--porcelain'], { quiet: true })) run(['git', 'commit', '-qam', `Release ${tag}`]);
 run(['git', 'tag', tag]);
 run(['git', 'push', '-q', 'origin', 'main', tag]);
 
