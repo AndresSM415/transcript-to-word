@@ -59,9 +59,9 @@ def punctuate(text: str) -> list[str]:
 
     words = [w.lower() for w in re.sub(r"\[.*?\]", " ", text).split()]
     m = PunctCapSegModelONNX.from_pretrained("1-800-BAD-CODE/xlm-roberta_punctuation_fullstop_truecase")
-    chunks = [" ".join(words[i:i + 200]) for i in range(0, len(words), 200)]
-    out = m.infer(chunks, apply_sbd=False)
-    joined = " ".join(out)
+    # one input: the library windows long text with overlap, so no fake
+    # sentence ends appear at arbitrary chunk edges
+    joined = m.infer([" ".join(words)], apply_sbd=False)[0]
     # re-split on real sentence ends only (fixes fragments at chunk edges)
     sents = re.split(r"(?<=[.?!])\s+(?=[¿¡A-ZÁÉÍÓÚÑ])", joined)
     return [s.strip() for s in sents if s.strip()]
