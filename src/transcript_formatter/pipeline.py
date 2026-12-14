@@ -13,7 +13,30 @@ LLAMA_SERVER = next((ROOT / "vendor" / "llama").rglob("llama-server*"), None)
 import os
 MODEL = ROOT / "vendor" / "models" / os.environ.get("TF_MODEL", "qwen2.5-3b-instruct-q4_k_m.gguf")
 PORT = 8765
-THREADS = 4
+
+
+def _config_dir() -> Path:
+    base = os.environ.get("APPDATA") or os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+    return Path(base) / "PredicacionAWord"
+
+
+def load_settings() -> dict:
+    """settings.json: {"threads": "auto" | int}. "auto" = use the whole CPU."""
+    defaults = {"threads": "auto"}
+    try:
+        return defaults | json.loads((_config_dir() / "settings.json").read_text(encoding="utf-8"))
+    except Exception:
+        return defaults
+
+
+def thread_args(setting="auto") -> list[str]:
+    logical = os.cpu_count() or 4
+    if setting == "auto":
+        gen = max(1, logical // 2)   # writing: physical cores (memory-bound)
+        batch = logical              # reading the window: every thread
+    else:
+        gen = batch = max(1, min(int(setting), logical))
+    return ["-t", str(gen), "-tb", str(batch)]
 
 WINDOW = 35        # sentences shown to the LLM at a time
 OVERLAP = 5        # first sentences of a window are context already decided
@@ -83,7 +106,7 @@ SCHEMA = {"type": "object", "properties": {"inicios": {"type": "array", "items":
 class Llm:
     def __enter__(self):
         self.p = subprocess.Popen(
-            [str(LLAMA_SERVER), "-m", str(MODEL), "--port", str(PORT), "-t", str(THREADS),
+            [str(LLAMA_SERVER), "-m", str(MODEL), "--port", str(PORT), *thread_args(load_settings()["threads"]),
              "-c", "4096", "--no-webui", "-np", "1", "--jinja", "--reasoning-budget", "0"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(240):
