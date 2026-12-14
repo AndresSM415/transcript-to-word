@@ -1,7 +1,7 @@
 {
 	"$schema": "../gen/schemas/desktop-schema.json",
 	"identifier": "default",
-	"description": "The one window: app events (job/download progress), the folder picker for Ajustes, and opening the finished document or its folder.",
+	"description": "The one window: app events (job/download progress), the folder picker for Ajustes, opening the finished document or its folder, and installing updates from GitHub Releases then restarting.",
 	"windows": ["main"],
-	"permissions": ["core:default", "dialog:allow-open", "opener:default"]
+	"permissions": ["core:default", "dialog:allow-open", "opener:default", "updater:default", "process:allow-restart"]
 }
