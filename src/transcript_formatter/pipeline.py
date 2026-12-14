@@ -91,9 +91,10 @@ def punctuate(text: str) -> list[str]:
 
 
 # ---------- 3. paragraph with local LLM ----------
-PROMPT = """Eres un editor. Abajo hay frases numeradas de una predicación transcrita.
+PROMPT = """Eres un editor. Abajo hay frases numeradas de la transcripción de un video \
+(puede ser una predicación, una clase, una conferencia o una plática).
 Divide el texto en párrafos para que sea fácil de leer: un párrafo nuevo empieza cuando cambia la idea, \
-el tema, el versículo que se lee, la historia o ilustración, o cuando el predicador pasa a otro punto.
+el tema, la cita o lectura, la historia o ejemplo, o cuando quien habla pasa a otro punto.
 Los párrafos deben tener normalmente entre 3 y 7 frases.
 Responde SOLO con la lista de números de las frases que EMPIEZAN un párrafo nuevo.
 

@@ -29,8 +29,8 @@ Design choices that matter:
   Small models get sloppy on very long inputs; windows also give a progress bar.
 - **Uses the whole CPU by default** (generation threads = physical cores, prompt threads =
   logical cores). Override in `settings.json` (see below).
-- Built to run on a modest laptop (tested target: Ryzen 5 7520U, 8 GB RAM, no usable GPU).
-  Expect roughly 15–25 minutes for a 50-minute video.
+- Built to run on a modest laptop (target: Ryzen 5 7520U, 8 GB RAM, no usable GPU).
+  Expect roughly 13–20 minutes for a 50-minute video.
 
 ## Model comparison
 
@@ -46,7 +46,30 @@ First-window results (reference starts: 9, 14, 17, 21, 27, 32):
 | Qwen3.5-2B | 2, 3, 4, 5…12 | just counts: unusable |
 | Qwen2.5-3B | 2, 3, 4, 5…12 | just counts: unusable |
 
-Full-run scores are in progress.
+Full run on all 482 sentences (reference: 78 paragraph starts; a predicted break counts if it is
+exact, or within ±1 sentence):
+
+| Model | Time (4 threads, i5-1335U) | Paragraphs | F1 exact | F1 ±1 |
+|---|---|---|---|---|
+| Break every 5 sentences (no AI) | — | 97 | 24% | 54% |
+| **Qwen3.5-4B** | **13.4 min** | 109 | **35%** | **67%** |
+| Qwen3.8-4B-Distill | 15.3 min | 132 | 28% | 55% |
+
+Qwen3.5-4B paragraphs a bit more finely than the reference, but its extra breaks are mostly
+sensible (paragraph breaks are partly taste). The community Qwen3.8 distill is barely better than
+breaking every 5 sentences. Newer Qwen generations (3.6, 3.8, 4) have no official model small
+enough for 8 GB RAM yet (smallest is 27B/35B).
+
+### Speed (Qwen3.5-4B, one 35-sentence window, `scripts/speed.py`)
+
+| Threads | Reading (prompt) | Writing (answer) | Window |
+|---|---|---|---|
+| 4 | 27.7 tok/s (1004 tok, 36 s) | 5.1 tok/s (39 tok, 7.5 s) | 44 s |
+| auto (6 / 12) | 30.1 tok/s (33 s) | 5.4 tok/s (7.1 s) | 41 s |
+
+Reading the window is ~80% of the time, so prompt-processing speed is what matters. On a hybrid
+Intel chip the extra threads land on efficiency cores, so "auto" gains only ~8%; CPUs with all
+full cores (like the Ryzen 7520U) should gain more.
 
 ## Setup (development)
 
@@ -94,6 +117,7 @@ To try another model: `TF_MODEL=other-model.gguf uv run transcript-to-word` (fil
 uv run python scripts/smoke.py Model-A.gguf Model-B.gguf          # one window each, quick sanity check
 uv run python scripts/bench.py 'https://youtu.be/...' Model-A.gguf # full run, writes work/bench-*.txt
 uv run python scripts/score.py work/sents-<id>.json work/reference-<id>.json work/bench-*.txt
+uv run python scripts/speed.py Model-A.gguf 4 auto                  # reading/writing tokens per second
 ```
 
 `reference-<id>.json` is a list of the sentence numbers (1-based) where you would start a paragraph.
@@ -102,7 +126,6 @@ uv run python scripts/score.py work/sents-<id>.json work/reference-<id>.json wor
 
 - Windows installer (bundled Python, llama.cpp and models; desktop shortcut)
 - Settings panel in the app (threads, model)
-- Generic prompt (not sermon-specific)
 - A tiny fine-tuned paragraph classifier, which could replace the LLM and take seconds instead of minutes
 
 ## License
