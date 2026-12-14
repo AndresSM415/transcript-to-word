@@ -10,12 +10,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LLAMA_SERVER = next((ROOT / "vendor" / "llama").rglob("llama-server*"), None)
-MODEL = ROOT / "vendor" / "models" / "qwen2.5-3b-instruct-q4_k_m.gguf"
+import os
+MODEL = ROOT / "vendor" / "models" / os.environ.get("TF_MODEL", "qwen2.5-3b-instruct-q4_k_m.gguf")
 PORT = 8765
 THREADS = 4
 
 WINDOW = 35        # sentences shown to the LLM at a time
-KEEP_UNTIL = 28    # only trust breaks before this index in the window
+OVERLAP = 5        # first sentences of a window are context already decided
+KEEP_UNTIL = 30    # only trust breaks before this index (the end lacks context)
 MIN_PAR, MAX_PAR = 2, 9
 
 
@@ -82,7 +84,7 @@ class Llm:
     def __enter__(self):
         self.p = subprocess.Popen(
             [str(LLAMA_SERVER), "-m", str(MODEL), "--port", str(PORT), "-t", str(THREADS),
-             "-c", "4096", "--no-webui", "-np", "1"],
+             "-c", "4096", "--no-webui", "-np", "1", "--jinja", "--reasoning-budget", "0"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(240):
             try:
@@ -99,6 +101,7 @@ class Llm:
         body = "\n".join(f"{i + 1}. {s}" for i, s in enumerate(sents))
         req = {"messages": [{"role": "user", "content": PROMPT.format(body=body)}],
                "temperature": 0, "max_tokens": 200,
+               "chat_template_kwargs": {"enable_thinking": False},
                "response_format": {"type": "json_schema", "json_schema": {"schema": SCHEMA}}}
         r = urllib.request.Request(f"http://127.0.0.1:{PORT}/v1/chat/completions",
                                    json.dumps(req).encode(), {"Content-Type": "application/json"})
@@ -112,22 +115,19 @@ class Llm:
 
 
 def paragraphs(sents: list[str], llm: Llm, progress=print) -> list[list[str]]:
-    starts = [0]
-    pos = 0
-    while pos < len(sents):
+    starts = {0}
+    pos, lo = 0, 0  # lo: first index in this window whose decision we take
+    while True:
         win = sents[pos:pos + WINDOW]
-        if pos + WINDOW >= len(sents):
-            local = [b for b in llm.breaks(win)]
-            starts += [pos + b for b in local]
+        last = pos + WINDOW >= len(sents)
+        hi = len(win) if last else KEEP_UNTIL
+        starts |= {pos + b for b in llm.breaks(win) if lo <= b < hi}
+        progress(min(pos + hi, len(sents)), len(sents))
+        if last:
             break
-        local = [b for b in llm.breaks(win) if b < KEEP_UNTIL]
-        starts += [pos + b for b in local]
-        pos = pos + (local[-1] if local else KEEP_UNTIL)
-        if not local:
-            starts.append(pos)
-        progress(min(pos, len(sents)), len(sents))
-    starts = sorted(set(starts))
-    return enforce(sents, starts)
+        pos += KEEP_UNTIL - OVERLAP
+        lo = OVERLAP
+    return enforce(sents, sorted(starts))
 
 
 def enforce(sents, starts):
