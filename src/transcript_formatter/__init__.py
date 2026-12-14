@@ -1,2 +1,3 @@
 def main() -> None:
-    print("Hello from transcript-formatter!")
+    from .app import main as _m
+    _m()
