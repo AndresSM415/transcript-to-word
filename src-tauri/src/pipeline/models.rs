@@ -88,7 +88,7 @@ pub fn status(dir: &Path) -> Status {
 }
 
 /// Download whatever is missing. `progress(done_bytes, total_bytes)` across all files.
-pub async fn download(dir: &Path, cancel: &Cancel, progress: &mut dyn FnMut(u64, u64)) -> Result<()> {
+pub async fn download(dir: &Path, cancel: &Cancel, progress: &mut (dyn FnMut(u64, u64) + Send)) -> Result<()> {
     let http = reqwest::Client::builder()
         .connect_timeout(std::time::Duration::from_secs(20))
         .read_timeout(std::time::Duration::from_secs(60))
@@ -113,7 +113,7 @@ async fn download_one(
     m: &ModelFile,
     path: &Path,
     cancel: &Cancel,
-    progress: &mut dyn FnMut(u64),
+    progress: &mut (dyn FnMut(u64) + Send),
 ) -> Result<()> {
     if let Some(parent) = path.parent() {
         tokio::fs::create_dir_all(parent).await.map_err(Error::other)?;

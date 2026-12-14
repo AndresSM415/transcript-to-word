@@ -62,7 +62,7 @@ pub async fn paragraphs<F, Fut>(
     sents: &[String],
     mut ask: F,
     cancel: &Cancel,
-    progress: &mut dyn FnMut(usize, usize),
+    progress: &mut (dyn FnMut(usize, usize) + Send),
 ) -> Result<Vec<Vec<String>>>
 where
     F: FnMut(String) -> Fut,
