@@ -5,7 +5,7 @@ param([Parameter(Mandatory)] [string] $Tag, [Parameter(Mandatory)] [string] $Ver
 $ErrorActionPreference = 'Stop'
 Set-Location "$env:USERPROFILE\source\repos\transcript-to-word"
 
-git fetch -q --tags origin
+git fetch -q --tags --force origin  # a re-created tag must move here too
 git checkout -q $Tag
 if ($LASTEXITCODE -ne 0) { throw "checkout $Tag failed" }
 
