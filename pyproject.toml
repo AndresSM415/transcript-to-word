@@ -1,0 +1,23 @@
+[project]
+name = "transcript-to-word"
+version = "0.1.0"
+description = "Paste a YouTube link, get a punctuated, paragraphed Word document using small local AI models."
+authors = [
+    { name = "AndresSM415", email = "78566932+AndresSM415@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "punctuators>=0.0.7",
+    "python-docx>=1.2.0",
+    "youtube-transcript-api>=1.2.6",
+]
+
+[project.scripts]
+transcript-to-word = "transcript_formatter.app:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "transcript_formatter"
