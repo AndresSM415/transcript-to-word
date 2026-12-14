@@ -1,0 +1,45 @@
+{
+	"$schema": "https://schema.tauri.app/config/2",
+	"productName": "Transcripción a Word",
+	"mainBinaryName": "TranscripcionAWord",
+	"version": "0.1.0",
+	"identifier": "io.github.andressm415.transcripttoword",
+	"build": {
+		"beforeDevCommand": "bun run dev",
+		"devUrl": "http://localhost:1420",
+		"beforeBuildCommand": "bun run build",
+		"frontendDist": "../dist"
+	},
+	"app": {
+		"windows": [
+			{
+				"title": "Transcripción a Word",
+				"width": 820,
+				"height": 680,
+				"minWidth": 640,
+				"minHeight": 560,
+				"resizable": true,
+				"center": true,
+				"label": "main",
+				"additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --lang=es-MX --accept-lang=es-MX,es"
+			}
+		],
+		"security": {
+			"csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost"
+		}
+	},
+	"bundle": {
+		"active": true,
+		"targets": ["nsis"],
+		"icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.png", "icons/icon.ico"],
+		"windows": {
+			"nsis": {
+				"installMode": "currentUser",
+				"languages": ["Spanish"]
+			},
+			"webviewInstallMode": {
+				"type": "embedBootstrapper"
+			}
+		}
+	}
+}

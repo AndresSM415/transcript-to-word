@@ -1,0 +1,7 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "default",
+	"description": "The one window: app events (job/download progress), the folder picker for Ajustes, and opening the finished document or its folder.",
+	"windows": ["main"],
+	"permissions": ["core:default", "dialog:allow-open", "opener:default"]
+}

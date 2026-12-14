@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+
+/*
+ * Palette follows radio-bridge's desktop apps (greys + one blue, status colours only on status), with a
+ * larger type scale: the main user reads best with big text and big buttons.
+ */
+@theme {
+	--color-shell: #eef0f3;
+	--color-panel: #ffffff;
+	--color-sub: #f3f4f6;
+	--color-edge: #d1d5db;
+	--color-hair: #e5e7eb;
+	--color-ink: #111827;
+	--color-muted: #6b7280;
+	--color-faint: #9ca3af;
+	--color-brand: #2563eb;
+	--color-brand-dark: #1d4ed8;
+	--color-ok: #0f6e56;
+	--color-ok-bg: #e1f5ee;
+	--color-warn: #854f0b;
+	--color-warn-bg: #faeeda;
+	--color-bad: #b3261e;
+	--color-bad-bg: #fdecec;
+
+	--font-sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+	--radius-card: 12px;
+	--radius-ctl: 8px;
+}
+
+@layer base {
+	:root {
+		color-scheme: light;
+	}
+	html,
+	body,
+	#root {
+		height: 100%;
+	}
+	body {
+		@apply bg-shell text-ink font-sans antialiased;
+		font-size: 17px;
+		margin: 0;
+	}
+	button {
+		cursor: pointer;
+	}
+	button:disabled {
+		cursor: default;
+	}
+}
