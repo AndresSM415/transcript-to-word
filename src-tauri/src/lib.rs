@@ -1,6 +1,8 @@
 //! Transcripción a Word: the desktop shell. Everything runs on this computer except fetching the
 //! YouTube captions and the one-time model download.
 
+pub mod pipeline;
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
