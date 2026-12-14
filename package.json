@@ -8,7 +8,8 @@
 		"build": "tsc --noEmit && vite build",
 		"tauri": "tauri",
 		"typecheck": "tsc --noEmit",
-		"test": "vitest run"
+		"test": "vitest run",
+		"fetch-llama": "bun scripts/fetch-llama.ts"
 	},
 	"dependencies": {
 		"@tauri-apps/api": "^2",
